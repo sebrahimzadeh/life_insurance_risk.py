@@ -1,0 +1,53 @@
+import pandas as pd
+
+# Load data
+
+df = pd.read_csv("insurance_data.csv")
+
+print("\nINSURANCE CUSTOMER DATA")
+print(df)
+
+# Simple Risk Scoring Model
+
+def risk_score(row):
+    score = 0
+
+    # Age risk
+    if row["age"] > 50:
+        score += 2
+    elif row["age"] > 35:
+        score += 1
+
+    # Health risk (low score = bad health)
+    if row["health_score"] < 5:
+        score += 2
+    elif row["health_score"] < 7:
+        score += 1
+
+    # Smoking risk
+    if row["smoker"] == 1:
+        score += 3
+
+    # Income (low income = slight risk)
+    if row["income"] < 50000:
+        score += 1
+
+    return score
+
+#  Apply model
+
+df["risk_score"] = df.apply(risk_score, axis=1)
+
+#  Decision rule
+
+df["insurance_decision"] = df["risk_score"].apply(
+    lambda x: "HIGH RISK (High premium or reject)" if x >= 4 else "LOW RISK (Eligible)"
+)
+
+#  Output results
+
+print("\nFINAL ANALYSIS")
+print(df)
+
+print("\nHIGH RISK CUSTOMERS")
+print(df[df["insurance_decision"] == "HIGH RISK (High premium or reject)"])
